@@ -4,6 +4,9 @@
 
 Business software that keeps organizations aligned and accountable to their core mission.
 
+## Roadmap
+- The product plan lives in `docs/ROADMAP.md`: four phases (map the org, connect maps, source of truth, keep it alive). Read it before starting feature work, build toward the current phase, and update it when scope changes.
+
 ## Stack
 - Next.js (App Router, `src/` dir) + TypeScript + Tailwind CSS
 - AI: Vercel AI SDK (`ai`) with the Anthropic provider (`@ai-sdk/anthropic`); model set by `ANTHROPIC_MODEL`
