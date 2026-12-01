@@ -20,7 +20,13 @@ test("the sign in page offers Google and email", async ({ page }) => {
   ).toBeVisible();
 });
 
-for (const path of ["/", "/maps", "/maps/6f1c1d6e-6a52-4c37-9a39-4a1d0b8f6a11"]) {
+for (const path of [
+  "/",
+  "/maps",
+  "/maps/6f1c1d6e-6a52-4c37-9a39-4a1d0b8f6a11",
+  "/orgs",
+  "/orgs/6f1c1d6e-6a52-4c37-9a39-4a1d0b8f6a11",
+]) {
   test(`signed-out visitors to ${path} go to sign in`, async ({ page }) => {
     await page.goto(path);
     await expect(page).toHaveURL(/\/login$/);

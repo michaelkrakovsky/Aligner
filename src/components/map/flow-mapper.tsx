@@ -57,6 +57,10 @@ type FlowMapperProps = {
   onChange?: (map: RealityMap) => void;
   /** Shown at the right of the header, e.g. save status. */
   status?: ReactNode;
+  /** Whose perspective the map is, shown beside its name, e.g. "Your view". */
+  perspective?: string;
+  /** View only: someone else's map. Nothing can be moved, added or edited. */
+  readOnly?: boolean;
 };
 
 export function FlowMapper(props: FlowMapperProps) {
@@ -67,7 +71,13 @@ export function FlowMapper(props: FlowMapperProps) {
   );
 }
 
-function FlowMapperInner({ initialMap, onChange, status }: FlowMapperProps) {
+function FlowMapperInner({
+  initialMap,
+  onChange,
+  status,
+  perspective,
+  readOnly = false,
+}: FlowMapperProps) {
   const [map, setMap] = useState<RealityMap>(initialMap);
   const [selection, setSelection] = useState<Selection>(null);
   const [ownerFilter, setOwnerFilter] = useState<string>("");
@@ -90,8 +100,10 @@ function FlowMapperInner({ initialMap, onChange, status }: FlowMapperProps) {
   }, [map]);
 
   const update = useCallback(
-    (fn: (m: RealityMap) => RealityMap) => setMap((m) => fn(m)),
-    [],
+    (fn: (m: RealityMap) => RealityMap) => {
+      if (!readOnly) setMap((m) => fn(m));
+    },
+    [readOnly],
   );
 
   const issues = useMemo(() => validateMap(map), [map]);
@@ -223,6 +235,7 @@ function FlowMapperInner({ initialMap, onChange, status }: FlowMapperProps) {
 
   const addStepAfter = useCallback(
     (fromId?: string) => {
+      if (readOnly) return;
       const added = addNode(
         map,
         fromId ? {} : { position: nextFreePosition(map) },
@@ -231,16 +244,17 @@ function FlowMapperInner({ initialMap, onChange, status }: FlowMapperProps) {
       setMap(added.map);
       setSelection({ kind: "node", id: added.nodeId });
     },
-    [map],
+    [map, readOnly],
   );
 
   const addVariationFrom = useCallback(
     (fromId: string) => {
+      if (readOnly) return;
       const added = addVariation(map, fromId);
       setMap(added.map);
       setSelection({ kind: "node", id: added.nodeId });
     },
-    [map],
+    [map, readOnly],
   );
 
   const runAutoLayout = useCallback(() => {
@@ -265,26 +279,42 @@ function FlowMapperInner({ initialMap, onChange, status }: FlowMapperProps) {
       <header className="flex flex-wrap items-center gap-3 border-b border-zinc-200 px-4 py-2.5 dark:border-zinc-800">
         <input
           aria-label="Map name"
+          readOnly={readOnly}
           value={map.name}
           maxLength={120}
           onChange={(e) => update((m) => ({ ...m, name: e.target.value }))}
           className="min-w-0 rounded-md bg-transparent px-2 py-1 text-lg font-semibold outline-none hover:bg-zinc-100 focus:bg-zinc-100 dark:hover:bg-zinc-900 dark:focus:bg-zinc-900"
         />
-        <div className="ml-auto flex flex-wrap items-center gap-2">
-          <button className={toolbarButton} onClick={() => addStepAfter(selectedNode?.id)}>
-            + Step
-          </button>
-          <button
-            className={toolbarButton}
-            disabled={!selectedNode}
-            title={selectedNode ? undefined : "Select a node to branch from"}
-            onClick={() => selectedNode && addVariationFrom(selectedNode.id)}
+        {perspective && (
+          <span
+            className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${
+              readOnly
+                ? "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200"
+                : "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300"
+            }`}
           >
-            + Variation
-          </button>
-          <button className={toolbarButton} onClick={runAutoLayout}>
-            Auto layout
-          </button>
+            {perspective}
+          </span>
+        )}
+        <div className="ml-auto flex flex-wrap items-center gap-2">
+          {!readOnly && (
+            <>
+              <button className={toolbarButton} onClick={() => addStepAfter(selectedNode?.id)}>
+                + Step
+              </button>
+              <button
+                className={toolbarButton}
+                disabled={!selectedNode}
+                title={selectedNode ? undefined : "Select a node to branch from"}
+                onClick={() => selectedNode && addVariationFrom(selectedNode.id)}
+              >
+                + Variation
+              </button>
+              <button className={toolbarButton} onClick={runAutoLayout}>
+                Auto layout
+              </button>
+            </>
+          )}
           <select
             aria-label="Filter by owner"
             className={toolbarButton}
@@ -312,7 +342,9 @@ function FlowMapperInner({ initialMap, onChange, status }: FlowMapperProps) {
             onEdgesChange={onEdgesChange}
             onConnect={onConnect}
             onPaneClick={() => setSelection(null)}
-            deleteKeyCode={["Backspace", "Delete"]}
+            nodesDraggable={!readOnly}
+            nodesConnectable={!readOnly}
+            deleteKeyCode={readOnly ? null : ["Backspace", "Delete"]}
             fitView
             fitViewOptions={{ padding: 0.15 }}
             minZoom={0.2}
@@ -333,6 +365,8 @@ function FlowMapperInner({ initialMap, onChange, status }: FlowMapperProps) {
                 ? "Connection"
                 : "Map overview"}
           </h2>
+          {/* A disabled fieldset turns every input and button in the panel off. */}
+          <fieldset disabled={readOnly} className="contents">
           {selectedNode ? (
             <NodePanel
               key={selectedNode.id}
@@ -358,6 +392,7 @@ function FlowMapperInner({ initialMap, onChange, status }: FlowMapperProps) {
           ) : (
             <MapPanel map={map} issues={issues} update={update} onSelectNode={selectNode} />
           )}
+          </fieldset>
         </aside>
       </div>
     </div>

@@ -2,7 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 type Result = {
   data?: unknown;
-  error?: { message: string } | null;
+  error?: { message: string; code?: string } | null;
   count?: number | null;
 };
 export type RecordedQuery = { table: string; calls: [string, ...unknown[]][] };
@@ -13,6 +13,7 @@ const METHODS = [
   "update",
   "delete",
   "eq",
+  "in",
   "order",
   "limit",
   "maybeSingle",
@@ -28,6 +29,12 @@ export function fakeSupabase(results: Result[]) {
   const queries: RecordedQuery[] = [];
 
   const db = {
+    /** Recorded with table `rpc:<name>` and a first call of ["rpc", args]. */
+    rpc(name: string, args?: unknown) {
+      const builder = db.from(`rpc:${name}`) as Record<string, unknown>;
+      queries[queries.length - 1].calls.push(["rpc", args]);
+      return builder;
+    },
     from(table: string) {
       const query: RecordedQuery = { table, calls: [] };
       queries.push(query);

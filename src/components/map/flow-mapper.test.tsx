@@ -26,6 +26,28 @@ describe("FlowMapper", () => {
     expect(screen.getByText("Issues (3)")).toBeDefined();
   });
 
+  it("shows someone else's map read-only, labeled with whose view it is", () => {
+    const onChange = vi.fn();
+    render(
+      <FlowMapper
+        initialMap={medicalTestingTemplate()}
+        onChange={onChange}
+        readOnly
+        perspective="sam@example.com's view · read only"
+      />,
+    );
+
+    expect(screen.getByText("sam@example.com's view · read only")).toBeDefined();
+    expect(screen.queryByRole("button", { name: "+ Step" })).toBeNull();
+    expect((screen.getByLabelText("Map name") as HTMLInputElement).readOnly).toBe(true);
+
+    fireEvent.click(screen.getByTestId("map-node-missing"));
+    const title = screen.getByLabelText("Title") as HTMLInputElement;
+    expect(title.value).toBe("Results never arrive");
+    expect(title.matches(":disabled")).toBe(true);
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
   it("edits a node in the side panel and reports the change", async () => {
     const onChange = vi.fn();
     render(<FlowMapper initialMap={medicalTestingTemplate()} onChange={onChange} />);
