@@ -10,7 +10,10 @@ A living map of how your business actually works.
 
 ## Supabase setup (accounts and saved journeys)
 1. Create a project at supabase.com.
-2. In the SQL editor, run `supabase/migrations/20261114000000_maps.sql`.
+2. In the SQL editor, run each file in `supabase/migrations/` in order (oldest first):
+   `20261114000000_maps.sql`, then `20261201000000_organizations.sql` (organizations,
+   members and invites; it moves existing maps into an organization per owner). The Google
+   Docs migration below is optional.
 3. Project Settings > API: copy the project URL and the publishable (or anon) key into
    `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
 4. Authentication > URL Configuration: set the Site URL to your production URL and add
