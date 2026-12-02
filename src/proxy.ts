@@ -13,7 +13,8 @@ export async function proxy(request: NextRequest) {
     return redirect;
   };
 
-  if (!signedIn && (pathname === "/" || pathname.startsWith("/maps"))) {
+  const appPage = pathname === "/" || pathname.startsWith("/maps") || pathname.startsWith("/orgs");
+  if (!signedIn && appPage) {
     return redirectTo("/login");
   }
   if (signedIn && (pathname === "/" || pathname === "/login")) {
@@ -23,5 +24,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/", "/login", "/maps/:path*"],
+  matcher: ["/", "/login", "/maps/:path*", "/orgs/:path*"],
 };

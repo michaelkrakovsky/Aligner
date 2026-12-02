@@ -24,11 +24,12 @@ their part.
 
 ## Where we are today
 
-One person can map one journey; nothing is shared yet. The data model already leaves room for
-sharing (every map carries a `workspace_id`, and steps can be marked proposed or retired).
+Members of an organization can each map their journeys and see everyone else's. Steps can
+already be marked proposed or retired, which leaves room for change proposals later.
 
 | Shipped | What it does |
 | --- | --- |
+| Organizations and members (Dec 1) | Create an organization, invite people by email as admin or member, see every map in it; each map is labeled with whose view it is |
 | Google Docs linking (Nov 15) | Attach a Google Doc to any step; Aligner shows its title and last edit |
 | Accounts and ranked journeys (Nov 14) | Email or Google sign-in; each person keeps a ranked list of their journeys |
 | Reality map (Nov 14) | Canvas of start, step, decision, variation and end nodes across digital, physical and data layers, with roles and SOP links on variations |
@@ -38,15 +39,17 @@ sharing (every map carries a `workspace_id`, and steps can be marked proposed or
 Every member of an organization maps the work they see, in their own words, inside one shared
 workspace.
 
-- **Organizations and members.** Create an organization, invite members by email, give each a
-  role (admin, member). Maps move from one owner to the organization's workspace.
+- **Organizations and members.** *(shipped)* Create an organization, invite members by email,
+  give each a role (admin, member). Maps move from one owner to the organization's workspace.
 - **Guided walkthrough.** A member picks a journey and walks it step by step: what starts it,
   what they do, who they hand off to, where it goes wrong. Claude asks the follow-up questions
   and drafts the map as they talk.
-- **My view, labeled as mine.** Each map records whose perspective it is, so two people's
-  versions of the same journey can sit side by side.
+- **My view, labeled as mine.** *(shipped)* Each map records whose perspective it is, so two
+  people's versions of the same journey can sit side by side.
 - **People and teams as real things.** Roles on a step point to actual members or teams, not
   free text.
+- **Invite emails.** Invites are not emailed yet: the invited person sees them when they sign in
+  with that address. Sending needs a mail provider (no service-role key in the app).
 
 **Done when:** a 5-10 person team can each map their part of one journey in under 30 minutes,
 and an admin can see every map in the organization.
@@ -105,7 +108,8 @@ team within a day, without anyone copying it by hand.
 ## Open questions
 
 - [ ] Who is the first customer team, and which journey do they map first?
-- [ ] Can members see each other's maps by default, or only admins until maps are shared?
+- [x] Can members see each other's maps by default, or only admins until maps are shared?
+      Decided: every member sees every map in the organization; only the author edits it.
 - [ ] Phase 1 walkthrough: typed chat first, or voice too?
 - [ ] Do decisions live in Aligner, or do we link to where they already live (Slack, Notion,
       Google Docs)?

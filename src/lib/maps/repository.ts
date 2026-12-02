@@ -4,13 +4,26 @@ import { RealityMapSchema, type RealityMap } from "@/lib/map/schema";
 
 /**
  * Reads and writes maps in Supabase. Callers pass a client acting as the
- * signed-in user, so row level security limits every query to their maps.
+ * signed-in user, so row level security limits every query to maps in their
+ * organizations, and writes to the maps they authored.
  */
 
-export type JourneySummary = { id: string; name: string };
+/** A journey in the list; authorId is whose perspective the map is. */
+export type JourneySummary = { id: string; name: string; authorId: string };
 
-const SummaryRow = z.object({ id: z.string(), name: z.string() });
-const MapRow = SummaryRow.extend({ data: z.unknown() });
+/** A loaded map with who wrote it and which organization holds it. */
+export type Journey = { map: RealityMap; authorId: string; workspaceId: string };
+
+const SummaryRow = z
+  .object({ id: z.string(), name: z.string(), owner_id: z.string() })
+  .transform(({ id, name, owner_id }) => ({ id, name, authorId: owner_id }));
+const MapRow = z.object({
+  id: z.string(),
+  name: z.string(),
+  owner_id: z.string(),
+  workspace_id: z.string(),
+  data: z.unknown(),
+});
 
 export const UNTITLED = "Untitled journey";
 
@@ -18,10 +31,15 @@ function columnName(map: RealityMap): string {
   return map.name.trim() || UNTITLED;
 }
 
-export async function listJourneys(db: SupabaseClient): Promise<JourneySummary[]> {
+/** Every journey in the organization, each author's in their stack-rank order. */
+export async function listJourneys(
+  db: SupabaseClient,
+  workspaceId: string,
+): Promise<JourneySummary[]> {
   const { data, error } = await db
     .from("maps")
-    .select("id, name")
+    .select("id, name, owner_id")
+    .eq("workspace_id", workspaceId)
     .order("rank", { ascending: true })
     .order("created_at", { ascending: true });
   if (error) throw new Error(`Could not list journeys: ${error.message}`);
@@ -31,10 +49,10 @@ export async function listJourneys(db: SupabaseClient): Promise<JourneySummary[]
 export async function getJourney(
   db: SupabaseClient,
   id: string,
-): Promise<RealityMap | null> {
+): Promise<Journey | null> {
   const { data, error } = await db
     .from("maps")
-    .select("id, name, data")
+    .select("id, name, owner_id, workspace_id, data")
     .eq("id", id)
     .maybeSingle();
   if (error) throw new Error(`Could not load journey: ${error.message}`);
@@ -42,17 +60,24 @@ export async function getJourney(
   const row = MapRow.parse(data);
   const map = RealityMapSchema.parse(row.data);
   // The row is the source of truth for identity and the listed name.
-  return { ...map, id: row.id, name: map.name || row.name };
+  return {
+    map: { ...map, id: row.id, name: map.name || row.name },
+    authorId: row.owner_id,
+    workspaceId: row.workspace_id,
+  };
 }
 
-/** Adds a journey at the bottom of the list and returns its id. */
+/** Adds a journey at the bottom of the author's list and returns its id. */
 export async function createJourney(
   db: SupabaseClient,
+  owner: { workspaceId: string; authorId: string },
   map: RealityMap,
 ): Promise<string> {
   const last = await db
     .from("maps")
     .select("rank")
+    .eq("workspace_id", owner.workspaceId)
+    .eq("owner_id", owner.authorId)
     .order("rank", { ascending: false })
     .limit(1)
     .maybeSingle();
@@ -61,7 +86,13 @@ export async function createJourney(
 
   const { data, error } = await db
     .from("maps")
-    .insert({ name: columnName(map), rank, data: map })
+    .insert({
+      workspace_id: owner.workspaceId,
+      owner_id: owner.authorId,
+      name: columnName(map),
+      rank,
+      data: map,
+    })
     .select("id")
     .single();
   if (error) throw new Error(`Could not create journey: ${error.message}`);
@@ -80,7 +111,7 @@ export async function saveJourney(
   if (count === 0) throw new Error("Journey not found");
 }
 
-/** Stores a new stack rank: the first id becomes rank 0. */
+/** Stores the author's new stack rank: the first id becomes rank 0. */
 export async function reorderJourneys(
   db: SupabaseClient,
   ids: string[],

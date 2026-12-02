@@ -14,10 +14,14 @@ import { createClient, getUser } from "@/lib/supabase/server";
 
 // Every action re-checks the session rather than trusting the caller;
 // row level security is the second line of defense.
-async function signedInClient() {
+async function signedIn() {
   const user = await getUser();
   if (!user) redirect("/login");
-  return createClient();
+  return { user, db: await createClient() };
+}
+
+async function signedInClient() {
+  return (await signedIn()).db;
 }
 
 export type SaveResult = { ok: true } | { ok: false; error: string };
@@ -35,8 +39,16 @@ export async function saveJourneyAction(map: unknown): Promise<SaveResult> {
   }
 }
 
-export async function createJourneyAction(): Promise<void> {
-  const id = await createJourney(await signedInClient(), blankMap());
+/** Adds a blank journey, authored by the signed-in person, to an organization. */
+export async function createJourneyAction(workspaceId: unknown): Promise<void> {
+  const parsed = z.uuid().safeParse(workspaceId);
+  if (!parsed.success) redirect("/maps");
+  const { user, db } = await signedIn();
+  const id = await createJourney(
+    db,
+    { workspaceId: parsed.data, authorId: user.id },
+    blankMap(),
+  );
   redirect(`/maps/${id}`);
 }
 

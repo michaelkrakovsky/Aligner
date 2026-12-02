@@ -16,7 +16,9 @@ Business software that keeps organizations aligned and accountable to their core
 
 ## Data and auth
 - `src/proxy.ts` refreshes the session and routes signed-out people to `/login`.
-- Server code gets a user-scoped client from `src/lib/supabase/server.ts`; row level security limits every query to the owner's rows. Never use a service-role key in the app.
+- Server code gets a user-scoped client from `src/lib/supabase/server.ts`; row level security decides every query. Never use a service-role key in the app.
+- Organizations own maps: `maps.workspace_id` points to `organizations`, members of an organization can read all its maps, and only a map's author (`owner_id`) can edit it (admins can also delete). Organizations, members and invites go through `src/lib/orgs/repository.ts` and the server actions in `src/app/orgs/actions.ts`; new organizations and joining happen only through the `create_organization` and `accept_invite` database functions.
+- The organization being worked in is remembered in the `aligner_org` cookie (`src/lib/orgs/session.ts`); a map page always shows the map's own organization.
 - Map reads and writes go through `src/lib/maps/repository.ts`; server actions in `src/app/maps/actions.ts` re-check the session and validate input with zod.
 - Map rules (adding nodes, variations, validation) are pure functions in `src/lib/map/`.
 - Cache Components is on: anything that reads cookies or params must render inside `<Suspense>`.
@@ -33,6 +35,7 @@ Business software that keeps organizations aligned and accountable to their core
 - Tests never call the real Claude API. Create models only through `getModel()` in `src/lib/model.ts`; tests mock it with the helpers in `src/test/mock-model.ts`.
 - Unit tests sit next to the code as `*.test.ts(x)` (Vitest). Component tests start with `// @vitest-environment jsdom`.
 - Tests never call real Supabase: repository tests use `src/test/fake-supabase.ts`; component tests mock the server action modules.
+- Row level security is tested against the real migrations in an in-memory Postgres (PGlite, `src/test/postgres.ts`, which stubs Supabase's `auth` schema). Any migration that touches policies needs a test there (see `src/lib/orgs/rls.test.ts`).
 - Canvas component tests call `stubReactFlowDom()` from `src/test/react-flow-jsdom.ts` and select nodes with `fireEvent.click`.
 - E2E tests live in `e2e/` (Playwright) and cover signed-out flows (CI has no Supabase project).
 - CI (`.github/workflows/ci.yml`) runs all of this on every PR and push to `main`.
