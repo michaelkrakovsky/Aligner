@@ -8,6 +8,7 @@ import type { RealityMap } from "@/lib/map/schema";
 import type { JourneySummary } from "@/lib/maps/repository";
 import type { Member, Organization } from "@/lib/orgs/repository";
 import { JourneySidebar, type AuthorJourneys } from "./journey-sidebar";
+import { TopNav } from "./top-nav";
 
 const SAVE_DELAY_MS = 800;
 const RETRY_DELAY_MS = 5000;
@@ -128,28 +129,31 @@ export function Workspace({
   );
 
   return (
-    <div className="flex h-screen">
-      <JourneySidebar
-        organization={organization}
-        organizations={organizations}
-        journeys={mine}
-        others={others}
-        activeId={map.id}
-        email={email}
-        onReorder={onReorder}
-        error={sidebarError}
-      />
-      <GoogleDocsProvider initiallyConnected={googleConnected}>
-        <FlowMapper
-          initialMap={map}
-          readOnly={readOnly}
-          perspective={
-            readOnly ? `${names.get(authorId) ?? "Former member"}'s view · read only` : "Your view"
-          }
-          onChange={readOnly ? undefined : onChange}
-          status={readOnly ? undefined : <SaveIndicator status={status} />}
+    <div className="flex h-screen flex-col">
+      <TopNav organizationId={organization.id} current="journeys" />
+      <div className="flex min-h-0 flex-1">
+        <JourneySidebar
+          organization={organization}
+          organizations={organizations}
+          journeys={mine}
+          others={others}
+          activeId={map.id}
+          email={email}
+          onReorder={onReorder}
+          error={sidebarError}
         />
-      </GoogleDocsProvider>
+        <GoogleDocsProvider initiallyConnected={googleConnected}>
+          <FlowMapper
+            initialMap={map}
+            readOnly={readOnly}
+            perspective={
+              readOnly ? `${names.get(authorId) ?? "Former member"}'s view · read only` : "Your view"
+            }
+            onChange={readOnly ? undefined : onChange}
+            status={readOnly ? undefined : <SaveIndicator status={status} />}
+          />
+        </GoogleDocsProvider>
+      </div>
     </div>
   );
 }

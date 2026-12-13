@@ -54,13 +54,10 @@ describe("JourneySidebar", () => {
     expect(onReorder).toHaveBeenCalledWith([journeys[0], journeys[2], journeys[1]]);
   });
 
-  it("shows the organization and links to its members", () => {
+  it("shows the organization, with no switcher when there is only one", () => {
     render(<JourneySidebar {...org} journeys={journeys} activeId="a" email={null} onReorder={vi.fn()} />);
 
     expect(screen.getByText("Acme Labs")).toBeDefined();
-    expect(screen.getByRole("link", { name: "Members" }).getAttribute("href")).toBe(
-      `/orgs/${acme.id}`,
-    );
     expect(screen.queryByRole("combobox", { name: "Organization" })).toBeNull();
   });
 

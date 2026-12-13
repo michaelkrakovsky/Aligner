@@ -50,13 +50,7 @@ export function JourneySidebar({
 
   return (
     <aside className="flex w-64 shrink-0 flex-col border-r border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-950">
-      <div className="px-4 pb-3 pt-4">
-        <Link href="/maps" className="text-xl font-semibold tracking-tight">
-          Aligner
-        </Link>
-      </div>
-
-      <div className="mx-3 mb-3 flex items-center gap-2 rounded-md border border-zinc-200 bg-white px-2 py-1.5 dark:border-zinc-800 dark:bg-zinc-900">
+      <div className="m-3 flex items-center gap-2 rounded-md border border-zinc-200 bg-white px-2 py-1.5 dark:border-zinc-800 dark:bg-zinc-900">
         {organizations.length > 1 ? (
           <select
             aria-label="Organization"
@@ -75,12 +69,6 @@ export function JourneySidebar({
             {organization.name}
           </span>
         )}
-        <Link
-          href={`/orgs/${organization.id}`}
-          className="shrink-0 text-xs text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
-        >
-          Members
-        </Link>
       </div>
 
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
