@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useActionState, useState, useTransition } from "react";
 import {
   deleteInviteAction,
@@ -41,10 +40,7 @@ export function OrganizationSettings({
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-8 px-6 py-10">
       <div>
-        <Link href="/maps" className="text-sm text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100">
-          ← Back to journeys
-        </Link>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight">{organization.name}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">{organization.name}</h1>
         <p className="text-sm text-zinc-500">
           Everyone here can see every journey in the organization. Only a journey&apos;s author
           can edit it.

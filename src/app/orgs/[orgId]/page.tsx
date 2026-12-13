@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { z } from "zod";
 import { OrganizationSettings } from "@/components/orgs/organization-settings";
+import { TopNav } from "@/components/workspace/top-nav";
 import { listInvites, listMembers, listMyOrganizations } from "@/lib/orgs/repository";
 import { createClient, getUser } from "@/lib/supabase/server";
 
@@ -40,11 +41,14 @@ async function Organization({ params }: { params: Promise<{ orgId: string }> }) 
   ]);
 
   return (
-    <OrganizationSettings
-      organization={organization}
-      members={members}
-      invites={invites}
-      userId={user.id}
-    />
+    <>
+      <TopNav organizationId={organization.id} current="members" />
+      <OrganizationSettings
+        organization={organization}
+        members={members}
+        invites={invites}
+        userId={user.id}
+      />
+    </>
   );
 }
